@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATE Exam Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+    header {
+      background: #0f4c81;
+      color: white;
+      padding: 18px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .subheader {
+      text-align: center;
+      padding: 8px 16px 18px;
+      color: #4b5563;
+      font-size: 14px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: #0f4c81;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 6px;
+    }
+    .btn-primary { background: #0f4c81; color: white; }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-secondary { background: #6b7280; color: white; }
+    .status {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .status.ok { background: #dcfce7; color: #166534; display: block; }
+    .status.err { background: #fee2e2; color: #991b1b; display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: #334155;
+    }
+    .muted {
+      color: #6b7280;
+      font-size: 13px;
+    }
+    .score-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-weight: bold;
+    }
+    @media (max-width: 640px) {
+      header { font-size: 20px; }
+      .card h2 { font-size: 18px; }
+      button { width: 100%; margin-right: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>ATE Exam Hub</header>
+  <div class="subheader">Gestion, correction et supervision des examens ATE</div>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. Créer un examen</h2>
+      <div class="grid-2">
+        <div>
+          <label for="codeExamen">Code examen</label>
+          <input id="codeExamen" placeholder="Ex: ATE-METEO-01" />
+        </div>
+        <div>
+          <label for="intituleExamen">Intitulé</label>
+          <input id="intituleExamen" placeholder="Ex: Météorologie Aéronautique" />
+        </div>
+        <div>
+          <label for="moduleExamen">Module</label>
+          <input id="moduleExamen" placeholder="Ex: Météorologie" />
+        </div>
+        <div>
+          <label for="nbQuestions">Nombre de questions</label>
+          <input id="nbQuestions" type="number" min="1" value="20" />
+        </div>
+      </div>
+
+      <label for="corrigeExamen">Corrigé officiel (lettres A/B/C/D sans espaces)</label>
+      <input id="corrigeExamen" placeholder="Ex: ACBDACBDACBDACBDACBD" />
+
+      <button class="btn-primary" id="btnCreerExamen">Enregistrer l’examen</button>
+      <div id="statusExamen" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Créer une session</h2>
+      <div class="grid-2">
+        <div>
+          <label for="codeSession">Code session</label>
+          <input id="codeSession" placeholder="Ex: SFX-2026-ATE-01" />
+        </div>
+        <div>
+          <label for="nomSession">Nom de la session</label>
+          <input id="nomSession" placeholder="Ex: Session Sfax Mars 2026" />
+        </div>
+        <div>
+          <label for="organismeSession">Organisme</label>
+          <input id="organismeSession" placeholder="Ex: CIFAC" />
+        </div>
+        <div>
+          <label for="dateSession">Date</label>
+          <input id="dateSession" type="date" />
+        </div>
+      </div>
+
+      <label for="selectExamenSession">Examen associé</label>
+      <select id="selectExamenSession"></select>
+
+      <button class="btn-primary" id="btnCreerSession">Enregistrer la session</button>
+      <div id="statusSession" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Ajouter un candidat</h2>
+      <div class="grid-2">
+        <div>
+          <label for="nomCandidat">Nom</label>
+          <input id="nomCandidat" />
+        </div>
+        <div>
+          <label for="prenomCandidat">Prénom</label>
+          <input id="prenomCandidat" />
+        </div>
+        <div>
+          <label for="numInscription">N° inscription</label>
+          <input id="numInscription" placeholder="Ex: ATE2026001" />
+        </div>
+        <div>
+          <label for="sessionCandidat">Session</label>
+          <select id="sessionCandidat"></select>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnAjouterCandidat">Ajouter le candidat</button>
+      <div id="statusCandidat" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Corriger une copie</h2>
+      <div class="grid-2">
+        <div>
+          <label for="selectSessionCorrection">Session</label>
+          <select id="selectSessionCorrection"></select>
+        </div>
+        <div>
+          <label for="selectCandidatCorrection">Candidat</label>
+          <select id="selectCandidatCorrection"></select>
+        </div>
+      </div>
+
+      <label for="reponsesCandidat">Réponses du candidat (A/B/C/D)</label>
+      <input id="reponsesCandidat" placeholder="Ex: ACBDACBDACBDACBDACBD" />
+
+      <button class="btn-success" id="btnCorriger">Corriger et enregistrer</button>
+
+      <div id="scoreBox" class="score-box" style="display:none;"></div>
+      <div id="statusCorrection" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>5. Résultats</h2>
+      <button class="btn-secondary" id="btnChargerResultats">Actualiser les résultats</button>
+      <div class="muted">Affichage des 20 dernières lignes.</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Session</th>
+            <th>Candidat</th>
+            <th>Note</th>
+            <th>Total</th>
+            <th>%</th>
+            <th>Décision</th>
+          </tr>
+        </thead>
+        <tbody id="tableResultats"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const supabaseUrl = "https://xdkaybnvykjomkkrunej.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhka2F5Ym52eWtqb21ra3J1bmVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIwMzk0MzgsImV4cCI6MjA4NzYxNTQzOH0.UdytT6vowwim5R8FXBOTYlMmu0rov_xwOXZIgpgCOqA";
+    const db = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    const $ = (id) => document.getElementById(id);
+
+    function normalizeAnswers(text) {
+      return (text || "").toUpperCase().replace(/[^ABCD]/g, "");
+    }
+
+    function showStatus(el, message, ok = true) {
+      el.textContent = message;
+      el.className = "status " + (ok ? "ok" : "err");
+    }
+
+    function clearStatus(el) {
+      el.textContent = "";
+      el.className = "status";
+    }
+
+    async function loadExamens() {
+      const { data, error } = await db
+        .from("examens")
+        .select("id, code_examen, intitule")
+        .order("created_at", { ascending: false });
+
+      const select = $("selectExamenSession");
+      select.innerHTML = "";
+
+      if (error) {
+        select.innerHTML = '<option value="">Erreur chargement examens</option>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        select.innerHTML = '<option value="">Aucun examen</option>';
+        return;
+      }
+
+      data.forEach(ex => {
+        const opt = document.createElement("option");
+        opt.value = ex.id;
+        opt.textContent = `${ex.code_examen} — ${ex.intitule}`;
+        select.appendChild(opt);
+      });
+    }
+
+    async function loadSessions() {
+      const { data, error } = await db
+        .from("sessions")
+        .select("id, code_session, nom_session")
+        .order("date_session", { ascending: false });
+
+      const selects = [$("sessionCandidat"), $("selectSessionCorrection")];
+      selects.forEach(select => select.innerHTML = "");
+
+      if (error) {
+        selects.forEach(select => {
+          select.innerHTML = '<option value="">Erreur chargement sessions</option>';
+        });
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        selects.forEach(select => {
+          select.innerHTML = '<option value="">Aucune session</option>';
+        });
+        return;
+      }
+
+      data.forEach(s => {
+        selects.forEach(select => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = `${s.code_session} — ${s.nom_session}`;
+          select.appendChild(opt);
+        });
+      });
+
+      await loadCandidatsForSelectedSession();
+    }
+
+    async function loadCandidatsForSelectedSession() {
+      const sessionId = $("selectSessionCorrection").value;
+      const select = $("selectCandidatCorrection");
+      select.innerHTML = "";
+
+      if (!sessionId) {
+        select.innerHTML = '<option value="">Aucun candidat</option>';
+        return;
+      }
+
+      const { data, error } = await db
+        .from("session_candidats")
+        .select(`
+          id,
+          candidat_id,
+          candidats (
+            id,
+            nom,
+            prenom,
+            numero_inscription
+          )
+        `)
+        .eq("session_id", sessionId)
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        select.innerHTML = '<option value="">Erreur chargement candidats</option>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        select.innerHTML = '<option value="">Aucun candidat</option>';
+        return;
+      }
+
+      data.forEach(item => {
+        const c = item.candidats;
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.dataset.candidatId = item.candidat_id;
+        opt.textContent = `${c.numero_inscription} — ${c.nom} ${c.prenom}`;
+        select.appendChild(opt);
+      });
+    }
+
+    async function createExamen() {
+      clearStatus($("statusExamen"));
+
+      const code = $("codeExamen").value.trim();
+      const intitule = $("intituleExamen").value.trim();
+      const module = $("moduleExamen").value.trim();
+      const nbQuestions = parseInt($("nbQuestions").value, 10);
+      const corrige = normalizeAnswers($("corrigeExamen").value);
+
+      if (!code || !intitule || !module || !nbQuestions || !corrige) {
+        showStatus($("statusExamen"), "Veuillez remplir tous les champs de l’examen.", false);
+        return;
+      }
+
+      if (corrige.length !== nbQuestions) {
+        showStatus($("statusExamen"), "Le corrigé doit contenir exactement le même nombre de réponses que le nombre de questions.", false);
+        return;
+      }
+
+      const { data: examenData, error: examenError } = await db
+        .from("examens")
+        .insert([{
+          code_examen: code,
+          intitule,
+          module,
+          nb_questions: nbQuestions,
+          type_reponse: "qcm_simple",
+          bareme_type: "par_question",
+          bareme_valeur: 1,
+          seuil_reussite: Math.ceil(nbQuestions * 0.6),
+          statut: "actif"
+        }])
+        .select()
+        .single();
+
+      if (examenError) {
+        showStatus($("statusExamen"), "Erreur examen : " + examenError.message, false);
+        return;
+      }
+
+      const lignes = [];
+      for (let i = 0; i < corrige.length; i++) {
+        lignes.push({
+          examen_id: examenData.id,
+          numero_question: i + 1,
+          bonne_reponse: corrige[i],
+          points_question: 1
+        });
+      }
+
+      const { error: repError } = await db
+        .from("examens_reponses")
+        .insert(lignes);
+
+      if (repError) {
+        showStatus($("statusExamen"), "Examen créé, mais erreur sur le corrigé : " + repError.message, false);
+        return;
+      }
+
+      showStatus($("statusExamen"), "Examen enregistré avec succès.");
+      $("codeExamen").value = "";
+      $("intituleExamen").value = "";
+      $("moduleExamen").value = "";
+      $("nbQuestions").value = 20;
+      $("corrigeExamen").value = "";
+
+      await loadExamens();
+    }
+
+    async function createSession() {
+      clearStatus($("statusSession"));
+
+      const code = $("codeSession").value.trim();
+      const nom = $("nomSession").value.trim();
+      const organisme = $("organismeSession").value.trim();
+      const dateSession = $("dateSession").value;
+      const examenId = $("selectExamenSession").value;
+
+      if (!code || !nom || !organisme || !dateSession || !examenId) {
+        showStatus($("statusSession"), "Veuillez remplir tous les champs de la session.", false);
+        return;
+      }
+
+      const { error } = await db
+        .from("sessions")
+        .insert([{
+          code_session: code,
+          nom_session: nom,
+          examen_id: examenId,
+          organisme,
+          date_session: dateSession,
+          statut: "ouverte"
+        }]);
+
+      if (error) {
+        showStatus($("statusSession"), "Erreur session : " + error.message, false);
+        return;
+      }
+
+      showStatus($("statusSession"), "Session enregistrée avec succès.");
+      $("codeSession").value = "";
+      $("nomSession").value = "";
+      $("organismeSession").value = "";
+      $("dateSession").value = "";
+
+      await loadSessions();
+    }
+
+    async function addCandidat() {
+      clearStatus($("statusCandidat"));
+
+      const nom = $("nomCandidat").value.trim();
+      const prenom = $("prenomCandidat").value.trim();
+      const numero = $("numInscription").value.trim();
+      const sessionId = $("sessionCandidat").value;
+
+      if (!nom || !prenom || !numero || !sessionId) {
+        showStatus($("statusCandidat"), "Veuillez remplir tous les champs du candidat.", false);
+        return;
+      }
+
+      let candidatId = null;
+
+      const { data: existing, error: searchError } = await db
+        .from("candidats")
+        .select("id")
+        .eq("numero_inscription", numero)
+        .maybeSingle();
+
+      if (searchError) {
+        showStatus($("statusCandidat"), "Erreur recherche candidat : " + searchError.message, false);
+        return;
+      }
+
+      if (existing) {
+        candidatId = existing.id;
+      } else {
+        const { data: newCandidat, error: insertCandidatError } = await db
+          .from("candidats")
+          .insert([{
+            nom,
+            prenom,
+            numero_inscription: numero
+          }])
+          .select()
+          .single();
+
+        if (insertCandidatError) {
+          showStatus($("statusCandidat"), "Erreur création candidat : " + insertCandidatError.message, false);
+          return;
+        }
+
+        candidatId = newCandidat.id;
+      }
+
+      const { error: linkError } = await db
+        .from("session_candidats")
+        .insert([{
+          session_id: sessionId,
+          candidat_id: candidatId,
+          presence_statut: "present",
+          correction_statut: "non_corrige",
+          decision_finale: "en_attente"
+        }]);
+
+      if (linkError) {
+        showStatus($("statusCandidat"), "Erreur affectation session : " + linkError.message, false);
+        return;
+      }
+
+      showStatus($("statusCandidat"), "Candidat ajouté avec succès.");
+      $("nomCandidat").value = "";
+      $("prenomCandidat").value = "";
+      $("numInscription").value = "";
+
+      await loadCandidatsForSelectedSession();
+    }
+
+    async function corrigerCopie() {
+      clearStatus($("statusCorrection"));
+      $("scoreBox").style.display = "none";
+
+      const sessionId = $("selectSessionCorrection").value;
+      const sessionCandidatId = $("selectCandidatCorrection").value;
+      const candidatOption = $("selectCandidatCorrection").selectedOptions[0];
+      const candidatId = candidatOption ? candidatOption.dataset.candidatId : null;
+      const reponses = normalizeAnswers($("reponsesCandidat").value);
+
+      if (!sessionId || !sessionCandidatId || !candidatId || !reponses) {
+        showStatus($("statusCorrection"), "Veuillez sélectionner la session, le candidat et saisir les réponses.", false);
+        return;
+      }
+
+      const { data: sessionData, error: sessionError } = await db
+        .from("sessions")
+        .select("id, examen_id")
+        .eq("id", sessionId)
+        .single();
+
+      if (sessionError) {
+        showStatus($("statusCorrection"), "Erreur session : " + sessionError.message, false);
+        return;
+      }
+
+      const { data: corrige, error: corrigeError } = await db
+        .from("examens_reponses")
+        .select("numero_question, bonne_reponse, points_question")
+        .eq("examen_id", sessionData.examen_id)
+        .order("numero_question", { ascending: true });
+
+      if (corrigeError || !corrige || corrige.length === 0) {
+        showStatus($("statusCorrection"), "Impossible de charger le corrigé.", false);
+        return;
+      }
+
+      const totalQuestions = corrige.length;
+      let score = 0;
+      const details = [];
+
+      for (let i = 0; i < totalQuestions; i++) {
+        const bonne = corrige[i].bonne_reponse;
+        const pointsQ = Number(corrige[i].points_question || 1);
+        const rep = reponses[i] || null;
+        const ok = rep === bonne;
+        const pts = ok ? pointsQ : 0;
+
+        if (ok) score += pts;
+
+        details.push({
+          numero_question: i + 1,
+          reponse_candidat: rep,
+          bonne_reponse: bonne,
+          est_correcte: ok,
+          points_obtenus: pts,
+          anomalie_question: rep === null ? "Non répondue" : null
+        });
+      }
+
+      const scoreTotal = corrige.reduce((sum, q) => sum + Number(q.points_question || 1), 0);
+      const pourcentage = scoreTotal > 0 ? Number(((score / scoreTotal) * 100).toFixed(2)) : 0;
+      const decision = pourcentage >= 60 ? "admis" : "ajourne";
+
+      const { data: correctionData, error: correctionError } = await db
+        .from("corrections")
+        .insert([{
+          session_id: sessionId,
+          candidat_id: candidatId,
+          session_candidat_id: sessionCandidatId,
+          mode_correction: "manuel",
+          reponses_brutes: reponses,
+          score_obtenu: score,
+          score_total: scoreTotal,
+          pourcentage,
+          est_version_active: true,
+          version_numero: 1
+        }])
+        .select()
+        .single();
+
+      if (correctionError) {
+        showStatus($("statusCorrection"), "Erreur enregistrement correction : " + correctionError.message, false);
+        return;
+      }
+
+      const detailsToInsert = details.map(d => ({
+        correction_id: correctionData.id,
+        ...d
+      }));
+
+      const { error: detailError } = await db
+        .from("corrections_details")
+        .insert(detailsToInsert);
+
+      if (detailError) {
+        showStatus($("statusCorrection"), "Correction enregistrée, mais erreur détails : " + detailError.message, false);
+        return;
+      }
+
+      const { error: updateSessionCandidatError } = await db
+        .from("session_candidats")
+        .update({
+          correction_statut: "corrige",
+          decision_finale: decision,
+          note_finale: score,
+          total_points: scoreTotal,
+          pourcentage,
+          date_validation: new Date().toISOString()
+        })
+        .eq("id", sessionCandidatId);
+
+      if (updateSessionCandidatError) {
+        showStatus($("statusCorrection"), "Correction enregistrée, mais erreur mise à jour résultat : " + updateSessionCandidatError.message, false);
+        return;
+      }
+
+      $("scoreBox").style.display = "block";
+      $("scoreBox").textContent = `Résultat : ${score} / ${scoreTotal} — ${pourcentage}% — ${decision.toUpperCase()}`;
+      showStatus($("statusCorrection"), "Correction enregistrée avec succès.");
+      $("reponsesCandidat").value = "";
+
+      await loadResultats();
+      await loadCandidatsForSelectedSession();
+    }
+
+    async function loadResultats() {
+      const { data, error } = await db
+        .from("v_resultats_sessions")
+        .select("*")
+        .order("date_session", { ascending: false })
+        .limit(20);
+
+      const tbody = $("tableResultats");
+      tbody.innerHTML = "";
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="6">Erreur chargement résultats : ${error.message}</td></tr>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6">Aucun résultat disponible.</td></tr>`;
+        return;
+      }
+
+      data.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.code_session || ""}</td>
+          <td>${row.nom || ""} ${row.prenom || ""}</td>
+          <td>${row.note_finale ?? ""}</td>
+          <td>${row.total_points ?? ""}</td>
+          <td>${row.pourcentage ?? ""}</td>
+          <td>${row.decision_finale || ""}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    $("btnCreerExamen").addEventListener("click", createExamen);
+    $("btnCreerSession").addEventListener("click", createSession);
+    $("btnAjouterCandidat").addEventListener("click", addCandidat);
+    $("btnCorriger").addEventListener("click", corrigerCopie);
+    $("btnChargerResultats").addEventListener("click", loadResultats);
+    $("selectSessionCorrection").addEventListener("change", loadCandidatsForSelectedSession);
+
+    async function init() {
+      await loadExamens();
+      await loadSessions();
+      await loadResultats();
+    }
+
+    init();
+  </script>
+</body>
+</html>
